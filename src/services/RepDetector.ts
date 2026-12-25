@@ -1,127 +1,3 @@
-/**
- * Mendeteksi "1 repetisi tarikan" dari sinyal sensor mentah (1 channel
- * uint16 dari notifikasi BLE) menggunakan hysteresis peak detection.
- *
- * REVISI TERBARU — user tetap melaporkan 1 tarikan dihitung 2x meski
- * sudah ada fix arah-berlawanan sebelumnya. Karena rasio "selalu tepat
- * 2x" (bukan acak), kemungkinan besar penyebabnya BUKAN cuma settling
- * arah berlawanan, tapi juga: gerakan tarikan fisik yang tidak mulus
- * sempat membuat sinyal turun sesaat di TENGAH tarikan (mis. karena
- * penyesuaian genggaman), lalu fall-cutoff ADAPTIF yang lumayan longgar
- * (50% dari puncak) keburu menganggap itu "tarikan selesai" padahal
- * user masih menarik — sisa gerakannya kebaca sebagai tarikan baru.
- *
- * 2 pengetatan tambahan:
- * 1. `minPullDurationMs` — repetisi BARU dianggap selesai kalau status
- *    'pulling' sudah berlangsung minimal sekian ms. Dip sesaat di tengah
- *    gerakan (biasanya <100ms) tidak akan keburu memicu "selesai".
- * 2. `fallRatio` diperketat (0.5 -> 0.35) — sinyal harus turun lebih
- *    dalam dari puncaknya sebelum dianggap benar-benar selesai.
- */
-
-// export class RepDetector {
-//   private baseline: number | null = null;
-//   private state: 'rest' | 'pulling' = 'rest';
-//   private pullDirection: 1 | -1 = 1;
-//   private pullBaseline = 0;
-//   private peakEffectiveDelta = 0;
-//   private pullStartTime = 0;
-//   private lastRepTime = 0;
-//   private lastPullDirection: 1 | -1 | 0 = 0;
-
-//   private readonly riseThreshold: number;
-//   private readonly fallThreshold: number;
-//   private readonly fallRatio: number;
-//   private readonly refractoryMs: number;
-//   private readonly maxPullDurationMs: number;
-//   private readonly minPullDurationMs: number;
-//   private readonly settleLockMs: number;
-//   private readonly oppositeMultiplier: number;
-//   private readonly baselineSmoothing = 0.05;
-
-//   constructor(
-//     riseThreshold = 60,
-//     fallThreshold = 25,
-//     refractoryMs = 500,
-//     fallRatio = 0.35,
-//     maxPullDurationMs = 2500,
-//     settleLockMs = 700,
-//     oppositeMultiplier = 2.2,
-//     minPullDurationMs = 150
-//   ) {
-//     this.riseThreshold = riseThreshold;
-//     this.fallThreshold = fallThreshold;
-//     this.fallRatio = fallRatio;
-//     this.refractoryMs = refractoryMs;
-//     this.maxPullDurationMs = maxPullDurationMs;
-//     this.settleLockMs = settleLockMs;
-//     this.oppositeMultiplier = oppositeMultiplier;
-//     this.minPullDurationMs = minPullDurationMs;
-//   }
-
-//   /** Masukkan 1 sample sensor baru. Return true kalau 1 repetisi baru terdeteksi. */
-//   feed(value: number): boolean {
-//     const now = Date.now();
-
-//     if (this.baseline === null) {
-//       this.baseline = value;
-//       return false;
-//     }
-
-//     if (this.state === 'rest') {
-//       const diff = value - this.baseline;
-//       const direction: 1 | -1 = diff > 0 ? 1 : -1;
-//       const withinRefractory = now - this.lastRepTime < this.refractoryMs;
-//       const withinSettleLock = now - this.lastRepTime < this.settleLockMs;
-
-//       const isOppositeDuringSettle =
-//         withinSettleLock && this.lastPullDirection !== 0 && direction !== this.lastPullDirection;
-//       const effectiveRiseThreshold = isOppositeDuringSettle
-//         ? this.riseThreshold * this.oppositeMultiplier
-//         : this.riseThreshold;
-
-//       if (!withinRefractory && Math.abs(diff) >= effectiveRiseThreshold) {
-//         this.state = 'pulling';
-//         this.pullDirection = direction;
-//         this.pullBaseline = this.baseline;
-//         this.peakEffectiveDelta = Math.abs(diff);
-//         this.pullStartTime = now;
-//         return false;
-//       }
-
-//       this.baseline = this.baseline * (1 - this.baselineSmoothing) + value * this.baselineSmoothing;
-//       return false;
-//     }
-
-//     // state === 'pulling'
-//     const effectiveDelta = this.pullDirection * (value - this.pullBaseline);
-//     this.peakEffectiveDelta = Math.max(this.peakEffectiveDelta, effectiveDelta);
-
-//     const fallCutoff = Math.max(this.fallThreshold, this.peakEffectiveDelta * this.fallRatio);
-//     const pullDuration = now - this.pullStartTime;
-//     const timedOut = pullDuration > this.maxPullDurationMs;
-//     const longEnoughToFinish = pullDuration >= this.minPullDurationMs;
-
-//     if ((longEnoughToFinish && effectiveDelta <= fallCutoff) || timedOut) {
-//       this.state = 'rest';
-//       this.baseline = value;
-//       this.lastRepTime = now;
-//       this.lastPullDirection = this.pullDirection;
-//       return true;
-//     }
-
-//     return false;
-//   }
-
-//   reset(): void {
-//     this.baseline = null;
-//     this.state = 'rest';
-//     this.lastRepTime = 0;
-//     this.peakEffectiveDelta = 0;
-//     this.lastPullDirection = 0;
-//   }
-// }
-
 export class RepDetector {
   private baseline:number|null = null;
   private state: 'idle' | 'pulling' | 'returning' | 'confirming' = 'idle';
@@ -140,20 +16,29 @@ export class RepDetector {
   private readonly warmupMs = 1000;
   private pullStartTime = 0;
   private readonly maxPullDurationMs = 2500;
+  private lastValue: number | null = null;
+  private readonly maxSampleJump = 130;
 
   constructor(
-    private startThreshold = 70,
-    private minimumPeak = 75,
+    private startThreshold = 33,
+    private minimumPeak = 36,
     private fallRatio = 0.6,
-    private returnThreshold = 45,
+    private returnThreshold = 22,
     private confirmTime = 300,
     private cooldown = 700,
-    private minimumPullSamples = 2
+    private minimumPullSamples = 1,
+    private minPullDurationMs = 150,
   ){}
 
   feed(value:number):boolean {
     const now = Date.now();
     const diff = this.baseline !== null? value - this.baseline: 0;
+
+    if(this.lastValue !== null && Math.abs(value - this.lastValue) > this.maxSampleJump){
+      console.warn("Sample diabaikan! Glitch...");
+      return false;
+    }
+    this.lastValue = value;
 
     console.log({
       state: this.state,value,
@@ -259,10 +144,12 @@ export class RepDetector {
         this.strokePeakChannel = Math.min(this.strokePeakChannel, value);
       }
 
+      const pullDuration = now - this.pullStartTime;
+      const longEnoughToFinish = pullDuration >= this.minPullDurationMs;
       const hasReachedMinimum = this.peak >= this.minimumPeak;
       const isFalling = absDelta <= this.peak * this.fallRatio;
 
-      if(hasReachedMinimum && isFalling) {
+      if(hasReachedMinimum && isFalling && longEnoughToFinish) {
         this.state = "returning";
       } else if (
         Math.abs(value - this.startPosition) <= this.returnThreshold || now - this.pullStartTime > this.maxPullDurationMs

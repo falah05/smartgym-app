@@ -11,7 +11,7 @@
  * dengan jam tangan fitness / perhitungan manual saat uji coba alat).
  */
 
-/** Estimasi panjang kabel yang tertarik per 1 repetisi (meter) */
+// Formulasi Dasar Panjang Tarikan
 export const STROKE_LENGTH_METERS = 1.0;
 export const METERS_PER_CHANNEL = 0.00614;
 
@@ -19,7 +19,7 @@ export function channelDeltaToMeter(channel: number){
   return Math.abs(channel) * METERS_PER_CHANNEL;
 }
 
-// Total Jarak
+// Perhitungan Total Panjang Tarikan
 let totalStrokeDistance = 0;
 
 export function addStrokeDistance(channel: number){
@@ -34,68 +34,34 @@ export function resetStrokeDistance(){
   totalStrokeDistance = 0;
 }
 
-/** Gravitasi bumi (m/s^2), untuk menghitung kerja mekanik W = m·g·h */
+// Nilai Konstan Gravitasi Bumi
 export const GRAVITY = 9.8;
 
-/**
- * Efisiensi mekanik otot manusia saat mengubah energi kimia jadi
- * kerja mekanik — umumnya berkisar 20-25% pada aktivitas resistance
- * training. Dipakai untuk mengubah kerja mekanik (Joule) jadi estimasi
- * kalori yang benar-benar dibakar tubuh (lebih besar dari kerja mekanik
- * murni karena tubuh tidak 100% efisien).
- */
+// Nilai Efisiensi Mekanik Otot Manusia
 export const MUSCLE_EFFICIENCY = 0.23;
 
-/** 1 kkal = 4184 Joule */
+// Nilai Joule per Kilo Kalori
 export const JOULES_PER_KCAL = 4184;
 
-/**
- * Estimasi kalori (kkal) dari akumulasi kerja "beban x repetisi" (kg)
- * yang sudah terjadi (accumulatedWorkKg — lihat App.tsx, dihitung
- * INKREMENTAL setiap repetisi baru terdeteksi memakai beban yang aktif
- * PERSIS saat repetisi itu terjadi, bukan retroaktif pakai beban
- * terakhir untuk semua repetisi — supaya akurat walau beban diubah
- * di tengah sesi), dikali jarak tarikan PER REPETISI.
- */
+// Formulasi Perhitungan Kalori (kkal)
 export function estimateCalories(accumulatedWorkKg: number): number {
   const workJoules = accumulatedWorkKg * GRAVITY * STROKE_LENGTH_METERS;
   return workJoules / (JOULES_PER_KCAL * MUSCLE_EFFICIENCY);
 }
 
-/**
- * ============================================================
- * KECEPATAN REAL-TIME
- * ============================================================
- * Dihitung dari laju perubahan sinyal sensor mentah di SETIAP
- * notifikasi BLE yang masuk, dikonversi ke m/s.
- *
- * CHANNEL_SWING_PER_REP: estimasi berapa besar perubahan nilai sensor
- * mentah dari titik rest ke puncak tarikan penuh. BELUM dikalibrasi
- * dengan data tarikan aktif asli.
- */
+// Formulasi Kecepatan secara Real-Time
 export const CHANNEL_SWING_PER_REP = 200;
 export const METERS_PER_CHANNEL_UNIT = STROKE_LENGTH_METERS / CHANNEL_SWING_PER_REP;
 
-/** Smoothing (0-1) untuk kecepatan instan supaya tidak terlalu "kasar" tiap notifikasi */
-export const SPEED_SMOOTHING = 0.3;
+// Smoothing Animasi Kecepatan
+export const SPEED_SMOOTHING = 0.15;
 
-/** Kalau tidak ada notifikasi baru selama ini (ms), kecepatan dipaksa balik ke 0 */
+// Durasi Maksimal Update Kecepatan (Jika tidak ada diset ke 0)
 export const SPEED_IDLE_TIMEOUT_MS = 1200;
 
-/**
- * FIX bug "kecepatan tetap 0.02 m/s saat idle": device ternyata terus
- * mengirim notifikasi telemetri walau tidak ditarik (bukan berhenti
- * total), isinya noise ADC kecil (~beberapa unit). Noise sekecil itu
- * tetap menghasilkan angka kecepatan non-nol lewat perhitungan delta/dt,
- * dan exponential smoothing tidak pernah benar-benar menyentuh 0 selama
- * ada input noise terus-menerus setiap notifikasi.
- *
- * Fix: delta sinyal di bawah DEADBAND ini dianggap NOL (bukan gerakan
- * sungguhan) sebelum masuk ke perhitungan kecepatan — jadi begitu hanya
- * ada noise, kecepatan yang dihitung akan konsisten 0 dan smoothing pun
- * konvergen ke 0.00 asli, bukan tersangkut di residu kecil.
- */
 export const SPEED_DEADBAND_CHANNEL_UNITS = 15;
 
-/** Batas maksimum jarum speedometer di UI (m/s) — kecepatan tarikan wajar diperkirakan tidak jauh melebihi ini */
+// Batas Maksimum Jarum pada UI Speedometer
 export const SPEED_GAUGE_MAX_MPS = 3;
+
+export const MAX_PLAUSIBLE_CHANNEL_JUMP = 130;

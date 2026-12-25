@@ -8,12 +8,6 @@ interface BebanControlProps {
   connectedCount: number;
 }
 
-/**
- * REVISI: 1 slider beban ini mengontrol SEMUA device yang sedang
- * terhubung sekaligus (bukan slider terpisah per device) — kalau 2
- * device terhubung, mengubah slider ini mengirim command SET_RESISTANCE
- * yang sama ke device A dan device B secara bersamaan.
- */
 export function BebanControl({
   beban,
   onBebanChange,

@@ -1,10 +1,3 @@
-/**
- * Abstraction layer BLE — dibuat supaya UI (React components) tidak
- * bergantung langsung pada implementasi Web Bluetooth (browser/Electron)
- * ataupun native plugin (Capacitor). Saat pindah target platform, cukup
- * ganti implementasi service-nya, UI tidak perlu disentuh.
- */
-
 export type BleConnectionState =
   | 'disconnected'
   | 'scanning'
@@ -17,17 +10,12 @@ export interface BleDeviceInfo {
   rssi?: number;
 }
 
-/**
- * Data live per-device. "reps" dihitung dari peak detection sinyal sensor
- * mentah (lihat RepDetector) — bukan langsung dari device (device belum
- * terbukti mengirim counter reps eksplisit).
- */
 export interface LiveWorkoutData {
   reps: number;
   elapsedSeconds: number;
-  /** Nilai channel sensor mentah terakhir — untuk debug/kalibrasi RepDetector */
+  // Nilai channel sensor mentah terakhir
   rawChannel: number;
-  /** Kecepatan real-time (m/s), dihitung dari laju perubahan sinyal sensor per notifikasi */
+  // Kecepatan real-time (m/s)
   instantSpeedMps: number;
   strokeChannel: number;
 }
@@ -40,22 +28,18 @@ export const emptyLiveData: LiveWorkoutData = {
   strokeChannel: 0,
 };
 
-/** Level baterai 0-100, atau null kalau device tidak mendukung Battery Service */
+// Level Baterai (0-100)
 export type BatteryLevel = number | null;
 
-/**
- * Interface yang harus diimplementasikan oleh setiap "driver" BLE
- * (Web Bluetooth untuk browser/Electron, atau Capacitor BLE plugin
- * untuk Android/iOS native).
- */
+
 export interface IBleService {
   getState(): BleConnectionState;
   onStateChange(callback: (state: BleConnectionState) => void): void;
 
-  /** Cek apakah implementasi ini bisa jalan di environment saat ini (per-instance, bukan hardcoded satu implementasi) */
+  // Cek status implementasi pada environment (per instance, bukan hardcoded satu implementasi)
   isSupported(): boolean;
 
-  /** Meminta user memilih device (Web Bluetooth) atau scan lalu return list (Capacitor) */
+  // User memilih device yang terscan
   requestDevice(): Promise<BleDeviceInfo | null>;
 
   connect(device: BleDeviceInfo): Promise<boolean>;
@@ -64,9 +48,9 @@ export interface IBleService {
   onLiveData(callback: (data: LiveWorkoutData) => void): void;
   onBatteryChange(callback: (level: BatteryLevel) => void): void;
 
-  /** level dalam satuan beban (3-30), bukan raw device value */
+  // Level dalam satuan beban
   setResistanceLevel(beban: number): Promise<void>;
-  /** mode dalam value BLE (lihat EXERCISE_MODE_MAP di types/workout.ts) */
+  // Mode dalam value BLE
   setMode(mode: number): Promise<void>;
   startSession(): Promise<void>;
   stopSession(): Promise<LiveWorkoutData>;

@@ -8,12 +8,10 @@ interface TargetControlProps {
   disabled: boolean;
 }
 
-/**
- * Target repetisi & waktu — kalau salah satu (atau keduanya) diisi > 0,
- * latihan otomatis dianggap selesai begitu target tercapai (lihat efek
- * di App.tsx). Isi 0 kalau tidak mau pakai target (selesaikan manual
- * lewat tombol "Selesai & Simpan ke Riwayat" di tab Monitoring).
- */
+function stripLeadingZeros(raw: string): string {
+  return raw.replace(/^0+(?=\d)/, '');
+}
+
 export function TargetControl({
   targetReps,
   onTargetRepsChange,
@@ -36,12 +34,16 @@ export function TargetControl({
             <Icon name="arrow-repeat" /> Target Repetisi
           </span>
           <input
-            type="number"
-            min={0}
-            step={1}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
             value={targetReps}
             disabled={disabled}
-            onChange={(e) => onTargetRepsChange(Math.max(0, Number(e.target.value)))}
+            onChange={(e) => {
+              const digitsOnly = e.target.value.replace(/[^0-9]/g, '');
+              const cleaned = stripLeadingZeros(digitsOnly);
+              onTargetRepsChange(cleaned === '' ? 0 : Number(cleaned));
+            }}
             placeholder="0 = tanpa batas"
           />
         </label>
@@ -50,14 +52,20 @@ export function TargetControl({
             <Icon name="stopwatch" /> Target Waktu (menit)
           </span>
           <input
-            type="number"
-            min={0}
-            step={0.5}
+            type="text"
+            inputMode="decimal"
             value={targetMinutes}
             disabled={disabled}
-            onChange={(e) =>
-              onTargetMinutesChange(Math.max(0, Number(e.target.value)))
-            }
+            onChange={(e) => {
+              let raw = e.target.value.replace(/[^0-9.]/g, '');
+              // Cegah lebih dari 1 titik desimal (kalau user paste teks aneh)
+              const parts = raw.split('.');
+              if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+              const cleaned = stripLeadingZeros(raw);
+              onTargetMinutesChange(
+                cleaned === '' || cleaned === '.' ? 0 : Number(cleaned)
+              );
+            }}
             placeholder="0 = tanpa batas"
           />
         </label>

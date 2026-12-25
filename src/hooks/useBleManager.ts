@@ -11,15 +11,6 @@ import { WebBluetoothService } from '../services/WebBluetoothService';
 import { CapacitorBluetoothService } from '../services/CapacitorBluetoothService';
 import { Capacitor } from '@capacitor/core';
 
-/**
- * FIX: sebelumnya implementasi harus dipilih MANUAL dengan comment/
- * uncomment baris kode — gampang salah/lupa (ini penyebab error waktu
- * dites di mobile: karena diganti manual tapi CapacitorBluetoothService
- * masih berupa stub). Sekarang deteksi OTOMATIS lewat
- * `Capacitor.isNativePlatform()` — build yang sama bisa jalan baik di
- * browser/Electron (pakai Web Bluetooth) maupun di app native Android/iOS
- * hasil `npx cap` (pakai plugin BLE native), tanpa perlu ubah kode apapun.
- */
 function createBleService(): IBleService {
   if (Capacitor.isNativePlatform()) {
     return new CapacitorBluetoothService();
@@ -53,8 +44,6 @@ export function useBleManager() {
         return { success: false, error: 'Tidak ada device dipilih.' };
       }
       const ok = await serviceRef.current.connect(device);
-      // REVISI: sesi TIDAK lagi otomatis mulai saat connect — sekarang
-      // menunggu tombol "Start Latihan" eksplisit (lihat beginWorkout).
       if (ok) setConnectedDevice(device);
       return ok
         ? { success: true }
@@ -80,12 +69,12 @@ export function useBleManager() {
     await serviceRef.current.setMode(mode);
   }, []);
 
-  /** Dipanggil saat user tekan "Start Latihan" — reps/waktu mulai dihitung dari sini */
+  // Memulai perhitungan durasi dan reps saat latihan dimulai
   const beginWorkout = useCallback(async () => {
     await serviceRef.current.startSession();
   }, []);
 
-  /** Dipanggil saat latihan selesai (manual/auto) — hentikan counter, TIDAK auto-restart */
+  // Menghentikan sesi latihan
   const finishWorkout = useCallback(async () => {
     return serviceRef.current.stopSession();
   }, []);

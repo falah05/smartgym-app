@@ -1,8 +1,3 @@
-/**
- * Mengubah daftar timestamp repetisi (ms sejak sesi mulai) jadi data
- * untuk 2 grafik di halaman detail History.
- */
-
 export interface RepsPerMinutePoint {
   minute: number; // menit ke-berapa (0 = menit pertama)
   reps: number;
@@ -13,7 +8,7 @@ export interface TimePerRepPoint {
   seconds: number; // waktu yang dibutuhkan sampai repetisi ini terjadi
 }
 
-/** Sumbu X = waktu (menit), sumbu Y = jumlah repetisi di menit itu */
+// Sumbu X = waktu (menit), sumbu Y = jumlah repetisi di menit itu
 export function computeRepsPerMinute(repTimestampsMs: number[]): RepsPerMinutePoint[] {
   if (repTimestampsMs.length === 0) return [];
 
@@ -28,7 +23,7 @@ export function computeRepsPerMinute(repTimestampsMs: number[]): RepsPerMinutePo
   return counts.map((reps, minute) => ({ minute, reps }));
 }
 
-/** Sumbu X = repetisi ke-berapa, sumbu Y = detik yang dibutuhkan sejak repetisi sebelumnya */
+// Sumbu X = repetisi ke-berapa, sumbu Y = detik yang dibutuhkan sejak repetisi sebelumnya
 export function computeTimePerRep(repTimestampsMs: number[]): TimePerRepPoint[] {
   if (repTimestampsMs.length === 0) return [];
 

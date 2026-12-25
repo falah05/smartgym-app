@@ -72,18 +72,14 @@ export default function App() {
 
   useEffect(() => {
     if (auth.currentUser) refreshHistory();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.currentUser?.id]);
 
-  /** Catat 1 timestamp (ms sejak sesi mulai) per repetisi baru yang terdeteksi — dipakai untuk grafik detail History */
   const recordRepTimestamps = (delta: number) => {
     if (delta <= 0 || workoutStartRef.current === null) return;
     const now = Date.now() - workoutStartRef.current;
     for (let i = 0; i < delta; i++) repTimestampsRef.current.push(now);
   };
 
-  // ---- Tracking kerja (beban x repetisi) INKREMENTAL — pakai beban yang
-  // aktif PERSIS saat repetisi itu terjadi, bukan retroaktif ----
   useEffect(() => {
     if (!isWorkoutActive) return;
     const reps = connectedA ? deviceA.liveData.reps : prevRepsARef.current;
@@ -93,13 +89,6 @@ export default function App() {
       recordRepTimestamps(delta);
       prevRepsARef.current = reps;
     }
-    // Sengaja TIDAK menyertakan isWorkoutActive di sini — begitu flag ini
-    // berubah false->true saat sesi baru mulai, efek ini bisa langsung
-    // ke-trigger memakai deviceA.liveData.reps yang MASIH data basi dari
-    // sesi sebelumnya (notifikasi BLE segar belum sempat masuk), bikin
-    // fantom kalori/beban muncul di awal sesi baru. Cukup jalan saat
-    // reps itu sendiri benar-benar berubah.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceA.liveData.reps, connectedA, beban]);
 
   useEffect(() => {
@@ -111,7 +100,6 @@ export default function App() {
       recordRepTimestamps(delta);
       prevRepsBRef.current = reps;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceB.liveData.reps, connectedB, beban]);
 
   useEffect(() => {
@@ -126,7 +114,6 @@ export default function App() {
       setTotalDistanceMeter(prev => prev + channelDistance);
       prevRepsAForDistanceRef.current = currentReps;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[deviceA.liveData.reps]);
 
   useEffect(() => {
@@ -141,7 +128,6 @@ export default function App() {
       setTotalDistanceMeter(prev => prev + channelDistance);
       prevRepsBForDistanceRef.current = currentReps;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[deviceB.liveData.reps]);
 
   const handleBebanChange = async (value: number) => {
@@ -160,7 +146,6 @@ export default function App() {
   const totalReps =
     (connectedA ? deviceA.liveData.reps : prevRepsARef.current) +
     (connectedB ? deviceB.liveData.reps : prevRepsBRef.current);
-  // const totalLengthM = totalReps * STROKE_LENGTH_METERS;
   const totalLengthM = totalDistanceMeter;
   const caloriesBurned = estimateCalories(accumulatedWorkKg);
   const elapsedSeconds = Math.max(
@@ -174,8 +159,6 @@ export default function App() {
         connectedCount
       : 0;
 
-  // FIX: total beban aktif = beban_setting × jumlah device yang terhubung
-  // (3kg di 2 device terhubung = 6kg, bukan 3kg mentah seperti sebelumnya)
   const totalBebanAktif = beban * connectedCount;
 
   const metrics: AggregateMetrics = useMemo(
@@ -208,9 +191,12 @@ export default function App() {
     setTab('monitoring');
   };
 
-  const handleFinishWorkout = async (autoFinished: boolean) => {
+  const handleFinishWorkout = async (
+    reason: 'manual' | 'target' | 'disconnect'
+  ) => {
     if (!isWorkoutActive || isFinishingRef.current || !auth.currentUser) return;
     isFinishingRef.current = true;
+    const autoFinished = reason !== 'manual';
 
     try {
       const finalTotalReps = prevRepsARef.current + prevRepsBRef.current;
@@ -231,13 +217,6 @@ export default function App() {
         const finalB = await deviceB.finishWorkout();
         maxElapsed = Math.max(maxElapsed, finalB.elapsedSeconds);
       }
-
-      // PAKAI ref yang sudah terbukti "disconnect-proof" (sama seperti yang
-      // dipakai tracking kalori/beban), BUKAN totalReps hasil finishWorkout()
-      // yang cuma dihitung kalau device kebetulan connectedA/B PERSIS di
-      // momen tombol ini diklik. Kalau device sempat kedip disconnect saat
-      // itu, repetisi yang sudah terkonfirmasi sebelumnya bisa hilang total
-      // dari riwayat tersimpan tanpa ini.
 
       setIsWorkoutActive(false);
       prevRepsARef.current = 0;
@@ -273,9 +252,11 @@ export default function App() {
       await refreshHistory();
 
       if (autoFinished) {
-        setAutoFinishNotice(
-          `Target tercapai! Sesi "${session.label}" (${finalTotalReps} repetisi) tersimpan ke History.`
-        );
+        const noticeText =
+          reason === 'disconnect'
+            ? `Device terputus di tengah sesi — latihan otomatis diselesaikan & sesi "${session.label}" (${finalTotalReps} repetisi) tersimpan ke History.`
+            : `Target tercapai! Sesi "${session.label}" (${finalTotalReps} repetisi) tersimpan ke History.`;
+        setAutoFinishNotice(noticeText);
         setTimeout(() => setAutoFinishNotice(null), 6000);
       }
     } catch (err) {
@@ -298,10 +279,16 @@ export default function App() {
       targetMinutes > 0 && metrics.elapsedSeconds >= targetMinutes * 60;
 
     if (repsTargetHit || timeTargetHit) {
-      handleFinishWorkout(true);
+      handleFinishWorkout('target');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metrics.totalReps, metrics.elapsedSeconds, targetReps, targetMinutes,]);
+
+  useEffect(() => {
+    if (!isWorkoutActive || isFinishingRef.current) return;
+    if (!anyConnected) {
+      handleFinishWorkout('disconnect');
+    }
+  }, [anyConnected, isWorkoutActive]);
 
   const handleClearHistory = async () => {
     if (!auth.currentUser) return;
@@ -332,8 +319,6 @@ export default function App() {
     return <AuthScreen onLogin={auth.login} onSignup={auth.signup} />;
   }
 
-  // Halaman detail sesi — PENUH, menggantikan seluruh app shell (bukan
-  // modal di atas History). Kembali ke History lewat tombol "Kembali".
   if (detailView) {
     return (
       <div className="app">
@@ -406,7 +391,7 @@ export default function App() {
             metrics={metrics}
             anyConnected={anyConnected}
             isWorkoutActive={isWorkoutActive}
-            onFinishWorkout={() => handleFinishWorkout(false)}
+            onFinishWorkout={() => handleFinishWorkout('manual')}
           />
         )}
 

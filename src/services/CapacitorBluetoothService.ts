@@ -25,18 +25,6 @@ import {
 import { buildCommand } from './crc16';
 import { RepDetector } from './RepDetector';
 
-/**
- * FIX PENTING: sebelumnya file ini isinya STUB (semua pemanggilan plugin
- * di-comment, requestDevice() cuma throw error). Kalau app di-switch ke
- * CapacitorBluetoothService tapi filenya masih stub, otomatis semua
- * koneksi gagal — ini kemungkinan besar salah satu penyebab error yang
- * dilaporkan. Sekarang implementasi LENGKAP memakai
- * @capacitor-community/bluetooth-le (BleClient) — sudah dites cocok
- * dengan definisi TypeScript plugin versi 8.2.0.
- *
- * `BleClient.initialize()` dipanggil sekali secara lazy & di-share
- * antar instance (2 device pakai 1 inisialisasi plugin yang sama).
- */
 let initializePromise: Promise<void> | null = null;
 function ensureInitialized(): Promise<void> {
   if (!initializePromise) {
@@ -63,19 +51,12 @@ export class CapacitorBluetoothService implements IBleService {
   private repDetector = new RepDetector();
   private reps = 0;
   private rawChannel = 0;
-  // private maxPullDelta = 0;
-  // private pullStartChannel = 0;
-  // private lastDistance = 0;
   private instantSpeedMps = 0;
   private lastSample: { value: number; time: number } | null = null;
   private sessionStart: number | null = null;
   private tickInterval: number | null = null;
 
   isSupported(): boolean {
-    // Native (Android/iOS lewat Capacitor) SELALU dianggap didukung —
-    // BLE native tidak butuh Web Bluetooth API. Kalau berjalan di web
-    // biasa (bukan native), plugin ini fallback ke Web Bluetooth juga,
-    // jadi tetap cek navigator.bluetooth sebagai fallback.
     return (
       Capacitor.isNativePlatform() ||
       (typeof navigator !== 'undefined' && 'bluetooth' in navigator)
@@ -190,8 +171,7 @@ export class CapacitorBluetoothService implements IBleService {
           (val) => this.emitBatteryLevel(val.getUint8(0))
         );
       } catch {
-        // Notify tidak didukung untuk battery char — initial read +
-        // polling berkala (di bawah) tetap jalan
+
       }
 
       this.batteryRefreshInterval = window.setInterval(() => {
@@ -251,8 +231,6 @@ export class CapacitorBluetoothService implements IBleService {
       addStrokeDistance(channelDelta);
     }
 
-    // Baterai TERVERIFIKASI ada di byte index 9 frame telemetri ini —
-    // lihat catatan lengkap di WebBluetoothService.ts / bleConstants.ts
     if (value.byteLength > TELEMETRY_BATTERY_BYTE_INDEX) {
       const batteryPercent = value.getUint8(TELEMETRY_BATTERY_BYTE_INDEX);
       if (batteryPercent <= 100) {

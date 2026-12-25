@@ -19,20 +19,11 @@ import {
   SPEED_SMOOTHING,
   SPEED_IDLE_TIMEOUT_MS,
   SPEED_DEADBAND_CHANNEL_UNITS,
+  MAX_PLAUSIBLE_CHANNEL_JUMP,
 } from '../constants/metricsConstants';
 import { buildCommand } from './crc16';
 import { RepDetector } from './RepDetector';
 
-/**
- * Implementasi BLE menggunakan Web Bluetooth API.
- * Berfungsi di: Chrome/Edge desktop, Chrome Android, dan Electron
- * (Chromium-based). TIDAK berfungsi di Safari/iOS, dan TIDAK berfungsi
- * di WebView Capacitor — untuk itu gunakan CapacitorBluetoothService.
- *
- * Setiap instance class ini merepresentasikan SATU koneksi device.
- * Untuk 2 alat gym sekaligus, buat 2 instance terpisah (lihat
- * src/hooks/useBleManager.ts — dipanggil 2x di App.tsx).
- */
 export class WebBluetoothService implements IBleService {
   private state: BleConnectionState = 'disconnected';
   private stateListeners: Array<(s: BleConnectionState) => void> = [];
@@ -53,11 +44,6 @@ export class WebBluetoothService implements IBleService {
   private sessionStart: number | null = null;
   private tickInterval: number | null = null;
 
-  /** FIX: dulu dicek via static WebBluetoothService.isSupported() yang
-   * di-hardcode di hook terlepas dari implementasi mana yang aktif —
-   * akibatnya CapacitorBluetoothService pun ikut ke-flag "tidak didukung"
-   * di app mobile. Sekarang instance method supaya hook bisa panggil
-   * lewat serviceRef.current.isSupported() sesuai implementasi aktif. */
   isSupported(): boolean {
     return typeof navigator !== 'undefined' && 'bluetooth' in navigator;
   }
@@ -153,16 +139,9 @@ export class WebBluetoothService implements IBleService {
 
       this.setState('connected');
 
-      // Handshake: INIT + DEVICE_INFO. START_SESSION TIDAK dikirim di sini
-      // lagi — sekarang menunggu tombol "Start Latihan" eksplisit (lihat
-      // startSession(), dipanggil dari beginWorkout() di hook).
       await this.sendCommand(BLE_OPCODES.INIT, [0x00]);
       await this.sendCommand(BLE_OPCODES.DEVICE_INFO, [0x00]);
 
-      // Battery: HANYA lewat Standard GATT Battery Service kalau device
-      // memang mendukungnya. (Hipotesis baca dari respons DEVICE_INFO
-      // SUDAH DIHAPUS setelah terbukti salah — byte yang dikira baterai
-      // ternyata konstan, bukan data baterai asli. Lihat bleConstants.ts)
       await this.setupStandardBatteryService(server);
       if (this.batteryChar) {
         this.batteryRefreshInterval = window.setInterval(() => {
@@ -239,13 +218,6 @@ export class WebBluetoothService implements IBleService {
     this.setState('disconnected');
   }
 
-  /**
-   * Frame dari device dibedakan lewat byte ke-2 (opcode-echo):
-   * - 0x01 = telemetri sensor rutin (format 20 byte, sudah terverifikasi)
-   * - opcode lain (0x02/0x06/0x0a/0x0c/0x23) = respons konfirmasi command,
-   *   BELUM ada byte mapping terverifikasi untuk baca-balik nilai
-   *   beban/mode/baterai aktual dari device (lihat README)
-   */
   private handleNotify = (event: Event) => {
     const target = event.target as BluetoothRemoteGATTCharacteristic;
     const value = target.value;
@@ -261,11 +233,6 @@ export class WebBluetoothService implements IBleService {
     const channel1 = value.getUint16(12, true);
     this.rawChannel = channel1;
 
-    // Baterai TERVERIFIKASI ada di byte index 9 frame telemetri ini —
-    // dicocokkan ke log traffic app TT BOT resmi + screenshot pembanding
-    // (device A: byte[9]=76 = cocok 76% di layar TT BOT; device B:
-    // byte[9]=82 = cocok 82%). Sudah otomatis realtime karena frame ini
-    // memang terus-menerus dikirim device tanpa perlu command tambahan.
     if (value.byteLength > TELEMETRY_BATTERY_BYTE_INDEX) {
       const batteryPercent = value.getUint8(TELEMETRY_BATTERY_BYTE_INDEX);
       if (batteryPercent <= 100) {
@@ -277,7 +244,9 @@ export class WebBluetoothService implements IBleService {
       const dt = (now - this.lastSample.time) / 1000;
       if (dt > 0) {
         const rawDelta = Math.abs(channel1 - this.lastSample.value);
-        const movementDelta = rawDelta > SPEED_DEADBAND_CHANNEL_UNITS ? rawDelta : 0;
+        const isImplausibleJump = rawDelta > MAX_PLAUSIBLE_CHANNEL_JUMP;
+        const movementDelta =
+          !isImplausibleJump && rawDelta > SPEED_DEADBAND_CHANNEL_UNITS ? rawDelta : 0;
         const rawSpeed = (movementDelta * METERS_PER_CHANNEL_UNIT) / dt;
         this.instantSpeedMps =
           this.instantSpeedMps * (1 - SPEED_SMOOTHING) + rawSpeed * SPEED_SMOOTHING;
@@ -325,11 +294,6 @@ export class WebBluetoothService implements IBleService {
     }, 300);
   }
 
-  /**
-   * PENTING: opcode STOP_SESSION belum teridentifikasi dari log manapun.
-   * Untuk sementara hanya menghentikan timer & deteksi reps lokal, TIDAK
-   * mengirim command apapun ke device.
-   */
   async stopSession(): Promise<LiveWorkoutData> {
     if (this.tickInterval) window.clearInterval(this.tickInterval);
 

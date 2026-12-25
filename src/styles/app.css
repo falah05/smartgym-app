@@ -138,7 +138,7 @@ body {
   padding-bottom: 60px;
 }
 
-/* ===== Buttons ===== */
+/*  Buttons  */
 .btn {
   padding: 14px 20px;
   border-radius: 14px;
@@ -221,7 +221,7 @@ body {
   }
 }
 
-/* ===== Device card ===== */
+/*  Device card  */
 .device-card {
   background: var(--bg-card);
   border-radius: 18px;
@@ -276,7 +276,7 @@ body {
   background: #4a4a58;
 }
 
-/* ===== Kontrol Beban (unified, 1 slider untuk 1-2 device) ===== */
+/*  Kontrol Beban (unified, 1 slider untuk 1-2 device)  */
 .beban-control {
   background: var(--bg-card);
   border-radius: 18px;
@@ -357,7 +357,7 @@ body {
   margin-top: 2px;
 }
 
-/* ===== Battery badge ===== */
+/*  Battery badge  */
 .battery-badge {
   font-size: 0.8rem;
   font-weight: 700;
@@ -382,7 +382,7 @@ body {
   color: var(--text-muted);
 }
 
-/* ===== Monitoring tab ===== */
+/*  Monitoring tab  */
 .monitoring-tab {
   display: flex;
   flex-direction: column;
@@ -486,7 +486,7 @@ body {
   color: var(--accent-cyan);
 }
 
-/* ===== History: filter bulan/tahun ===== */
+/*  History: filter bulan/tahun  */
 .history {
   display: flex;
   flex-direction: column;
@@ -546,7 +546,7 @@ body {
   width: 100%;
 }
 
-/* ===== History: summary ===== */
+/*  History: summary  */
 .history-summary {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -589,7 +589,7 @@ body {
   color: var(--text-muted);
 }
 
-/* ===== History: kalender ===== */
+/*  History: kalender  */
 .history-calendar {
   background: var(--bg-card);
   border-radius: 18px;
@@ -675,7 +675,7 @@ body {
   padding: 40px 0;
 }
 
-/* ===== Halaman penuh detail sesi (bukan modal lagi) ===== */
+/*  Halaman penuh detail sesi  */
 .session-detail-page {
   display: flex;
   flex-direction: column;
@@ -791,7 +791,7 @@ body {
   margin: 0 0 8px;
 }
 
-/* ===== Chart SVG (dipakai di modal detail sesi) ===== */
+/*  Chart SVG (dipakai di modal detail sesi)  */
 .chart-svg {
   width: 100%;
   height: auto;
@@ -838,7 +838,7 @@ body {
 }
 
 
-/* ===== Chip selector (Jenis Latihan) ===== */
+/*  Chip selector (Jenis Latihan)  */
 .chip-group {
   display: flex;
   gap: 8px;
@@ -868,7 +868,27 @@ body {
   cursor: not-allowed;
 }
 
-/* ===== Exercise Mode Control ===== */
+/* Varian chip khusus icon (ExerciseModeControl: Standard/Eccentric/Concentric) */
+.chip--icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.chip--icon svg {
+  display: block;
+}
+
+.chip--icon .mode-icon-svg {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/*  Exercise Mode Control  */
 .exercise-mode-control {
   background: var(--bg-card);
   border-radius: 18px;
@@ -884,7 +904,7 @@ body {
   letter-spacing: 0.03em;
 }
 
-/* ===== Target Control (repetisi & waktu) ===== */
+/*  Target Control (repetisi & waktu)  */
 .target-control {
   background: var(--bg-card);
   border-radius: 18px;
@@ -946,7 +966,7 @@ body {
   border-color: var(--accent-cyan);
 }
 
-/* ===== Auto-finish notice ===== */
+/*  Auto-finish notice  */
 .app__auto-finish-notice {
   background: rgba(255, 107, 53, 0.12);
   color: var(--accent-orange);
@@ -957,7 +977,7 @@ body {
   margin: 0;
 }
 
-/* ===== Debug sensor mentah ===== */
+/*  Debug sensor mentah  */
 .device-card__debug {
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -973,7 +993,7 @@ body {
   opacity: 0.7;
 }
 
-/* ===== Loading ===== */
+/*  Loading  */
 .app-loading {
   min-height: 100vh;
   display: flex;
@@ -984,7 +1004,7 @@ body {
   font-weight: 600;
 }
 
-/* ===== Header: title row + user badge ===== */
+/*  Header: title row + user badge  */
 .app__title-row {
   display: flex;
   align-items: center;
@@ -1054,7 +1074,7 @@ body {
   font-size: 0.75rem;
 }
 
-/* ==== Control tab info banner ====  */
+/*  Control tab info banner   */
 .control-tab__info-banner {
   background-color: rgba(0, 224, 255, 0.1);
   color: var(--accent-cyan);
@@ -1066,7 +1086,7 @@ body {
   margin: 0;
 }
 
-/* ===== Control tab lock banner ===== */
+/*  Control tab lock banner  */
 .control-tab__locked-banner {
   background: rgba(255, 107, 53, 0.12);
   color: var(--accent-orange);
@@ -1082,7 +1102,7 @@ body {
   color: #05050a;
 }
 
-/* ===== Auth screen (Login/Signup) ===== */
+/*  Auth screen (Login/Signup)  */
 .auth-screen {
   min-height: 100vh;
   display: flex;
@@ -1196,7 +1216,7 @@ body {
   margin: 20px 0 0;
 }
 
-/* ===== Speedometer gauge (Monitoring) ===== */
+/*  Speedometer gauge (Monitoring)  */
 .speedometer {
   display: flex;
   flex-direction: column;
@@ -1228,9 +1248,9 @@ body {
   stroke: var(--accent-orange);
 }
 
-.speedometer__needle {
+/* .speedometer__needle {
   transition: transform 0.25s cubic-bezier(0.34, 1.2, 0.64, 1);
-}
+} */
 
 .speedometer__pivot {
   fill: var(--accent-orange);

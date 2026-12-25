@@ -1,8 +1,3 @@
-/**
- * Satu koneksi IndexedDB dipakai bersama oleh StorageService (riwayat
- * latihan) dan AuthService (akun user) — supaya tidak ada konflik versi
- * antar 2 koneksi terpisah ke database yang sama.
- */
 export const DB_NAME = 'fit_pump_bot_db';
 export const DB_VERSION = 2;
 export const SESSIONS_STORE = 'sessions';

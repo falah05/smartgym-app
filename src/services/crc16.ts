@@ -1,10 +1,3 @@
-/**
- * CRC-16/XMODEM — ditemukan dari analisis Bluetooth HCI snoop log
- * pada device REALTEK-C904.
- *
- * Poly: 0x1021, Init: 0x0000, tanpa refin/refout, output big-endian.
- * Diverifikasi 100% cocok terhadap 16 command asli yang ter-capture di log.
- */
 export function crc16Xmodem(data: Uint8Array): number {
   let crc = 0x0000;
   for (const byte of data) {
@@ -20,10 +13,7 @@ export function crc16Xmodem(data: Uint8Array): number {
   return crc;
 }
 
-/**
- * Menyusun command lengkap sesuai format protokol device REALTEK:
- * [0x5a] [0x21] [opcode] [0x10] [...params] [CRC_hi] [CRC_lo]
- */
+// Menyusun Command Lengkap sesuai Format Komunikasi Data
 export function buildCommand(opcode: number, params: number[] = []): Uint8Array {
   const withoutCrc = new Uint8Array([0x5a, 0x21, opcode, 0x10, ...params]);
   const crc = crc16Xmodem(withoutCrc);

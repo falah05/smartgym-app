@@ -2,12 +2,7 @@ export type ExerciseMode = 'Hip' | 'Leg' | 'Arm';
 
 export const EXERCISE_MODES: ExerciseMode[] = ['Hip', 'Leg', 'Arm'];
 
-/**
- * Mapping ExerciseMode -> mode value BLE (opcode SET_MODE, param [0x01, mode]).
- * BELUM 100% terverifikasi — di HCI log hanya terlihat 3 nilai berbeda
- * (0x01, 0x02, 0x03) dikirim saat testing, tapi tidak ada konteks jelas
- * jenis latihan mana yang dipilih saat command itu dikirim.
- */
+// Mapping Exercise Mode
 export const EXERCISE_MODE_MAP: Record<ExerciseMode, number> = {
   Hip: 0x01,
   Leg: 0x02,
@@ -24,16 +19,16 @@ export interface WorkoutSession {
   totalWeightKg: number;
   totalLengthM: number;
   exerciseMode: ExerciseMode;
-  /** Kalau sesi berakhir otomatis karena target repetisi/waktu tercapai */
+  // Penyelesaian Sesi Latihan Otomatis ketika Target Repetisi/Waktu Tercapai
   autoFinished: boolean;
-  /** "1 Device" atau "2 Device", + label device yang terhubung saat sesi ini */
+  // Informasi Device yang Terhubung
   deviceSummary: string;
-  /** Diisi otomatis dari akun yang sedang login (bukan lewat popup lagi) */
+  // Diisi Otomatis dari Akun yang sudah Login
   userName: string;
   userAge: number;
-  /** Format: NamaLengkap_TahunBulanTanggalJamMenitDetik, contoh: "Budi Santoso_20260714153045" */
+  // Format: NamaLengkap_TahunBulanTanggalJamMenitDetik, contoh: "Budi Santoso_20260714153045"
   label: string;
-  /** Nilai beban (kg) yang di-set ke alat selama sesi ini berlangsung */
+  // Nilai Beban yang Diset ke Device Selama Sesi Berlangsung
   bebanSetting: number;
   /**
    * Waktu (ms sejak sesi dimulai) setiap kali 1 repetisi terdeteksi —

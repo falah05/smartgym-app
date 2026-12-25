@@ -4,11 +4,6 @@ import { openDb, SESSIONS_STORE } from './db';
 
 const LEGACY_LOCALSTORAGE_KEY = 'fit_pump_workout_history';
 
-/**
- * Migrasi 1x dari data lama di localStorage (versi sebelum pindah ke
- * IndexedDB). Sesi lama yang belum punya userId di-assign ke user yang
- * sedang login saat migrasi terjadi (supaya tidak hilang begitu saja).
- */
 async function migrateFromLocalStorageIfNeeded(db: IDBDatabase, fallbackUserId: string): Promise<void> {
   let raw: string | null = null;
   try {
@@ -64,10 +59,7 @@ async function migrateFromLocalStorageIfNeeded(db: IDBDatabase, fallbackUserId: 
 }
 
 export const StorageService = {
-  /**
-   * Ambil SEMUA riwayat milik userId tertentu — tidak ada limit/pagination
-   * apapun, semua entri yang tersimpan pasti dikembalikan.
-   */
+  // Mengambil semua riwayat User
   async loadHistory(userId: string): Promise<WorkoutSession[]> {
     try {
       const db = await openDb();

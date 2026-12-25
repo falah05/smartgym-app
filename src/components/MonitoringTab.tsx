@@ -70,6 +70,12 @@ export function MonitoringTab({
           iconName="fire"
           accent="orange"
         />
+        <MetricTile 
+          label="Waktu"
+          value={formatElapsed(metrics.elapsedSeconds)}
+          iconName="stopwatch"
+          accent="orange"
+        />
         <MetricTile
           label="Total Beban"
           value={`${metrics.totalBebanAktif}`}
@@ -83,16 +89,6 @@ export function MonitoringTab({
           unit="m"
           iconName="rulers"
           accent="orange"
-        />
-      </div>
-
-      {/* Waktu berdiri sendiri di tengah, di atas tombol Selesai */}
-      <div className="monitoring-tab__waktu">
-        <MetricTile
-          label="Waktu"
-          value={formatElapsed(metrics.elapsedSeconds)}
-          iconName="stopwatch"
-          accent="cyan"
         />
       </div>
 

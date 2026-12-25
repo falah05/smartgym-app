@@ -139,11 +139,10 @@ export const AuthService = {
     try {
       localStorage.setItem(CURRENT_USER_KEY, userId);
     } catch {
-      // sesi tidak akan bertahan setelah reload, tapi login tetap berhasil untuk saat ini
+
     }
   },
 
-  /** Dipanggil saat app dibuka — cek apakah ada sesi login tersimpan */
   async restoreSession(): Promise<AuthUser | null> {
     let userId: string | null = null;
     try {

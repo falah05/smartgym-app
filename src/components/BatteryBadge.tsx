@@ -14,7 +14,7 @@ export function BatteryBadge({ level }: BatteryBadgeProps) {
     );
   }
 
-  // REVISI: 0-20% merah, 20-50% biru, 51-100% hijau
+  // Status Warna: 0-20% Merah, 20-50% Biru, 51-100% Hijau
   const iconName = level <= 20 ? 'battery' : level <= 50 ? 'battery-half' : 'battery-full';
   const className =
     level <= 20
