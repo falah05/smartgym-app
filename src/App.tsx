@@ -13,7 +13,9 @@ import {  estimateCalories, resetStrokeDistance} from './constants/metricsConsta
 import { BEBAN_MIN } from './constants/bleConstants';
 import type { AggregateMetrics, ExerciseMode, WorkoutSession } from './types/workout';
 import { EXERCISE_MODE_MAP, buildSessionLabel } from './types/workout';
+import { PREVIEW_UI, previewMetrics, previewSessions } from './preview';
 import './styles/app.css';
+
 
 const METERS_PER_CHANNEL = 0.00614;
 type Tab = 'monitoring' | 'control' | 'history';
@@ -388,9 +390,12 @@ export default function App() {
 
         {tab === 'monitoring' && (
           <MonitoringTab
-            metrics={metrics}
-            anyConnected={anyConnected}
-            isWorkoutActive={isWorkoutActive}
+            // metrics={metrics}
+            // anyConnected={anyConnected}
+            // isWorkoutActive={isWorkoutActive}
+            metrics={PREVIEW_UI ? previewMetrics : metrics}
+            anyConnected={PREVIEW_UI || anyConnected}
+            isWorkoutActive={PREVIEW_UI || isWorkoutActive}
             onFinishWorkout={() => handleFinishWorkout('manual')}
           />
         )}
@@ -410,7 +415,7 @@ export default function App() {
             isWorkoutActive={isWorkoutActive}
             onStartWorkout={handleStartWorkout}
             deviceA={{
-              label: 'Alat 1 (REALTEK-543D)',
+              label: 'Decive-1',
               state: deviceA.state,
               isSupported: deviceA.isSupported,
               battery: deviceA.battery,
@@ -419,7 +424,7 @@ export default function App() {
               onDisconnect: deviceA.disconnect,
             }}
             deviceB={{
-              label: 'Alat 2 (REALTEK-C904)',
+              label: 'DEVICE-2',
               state: deviceB.state,
               isSupported: deviceB.isSupported,
               battery: deviceB.battery,
@@ -432,9 +437,11 @@ export default function App() {
 
         {tab === 'history' && (
           <History
-            sessions={sessions}
+            // sessions={sessions}
             loading={historyLoading}
-            onClear={handleClearHistory}
+            // onClear={handleClearHistory}
+            sessions={PREVIEW_UI ? previewSessions : sessions}
+            onClear={PREVIEW_UI ? () => {} : handleClearHistory}
             onOpenDetail={handleOpenDetail}
           />
         )}

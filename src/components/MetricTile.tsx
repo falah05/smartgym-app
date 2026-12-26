@@ -5,7 +5,7 @@ interface MetricTileProps {
   value: string;
   unit?: string;
   iconName: string;
-  accent?: 'orange' | 'cyan';
+  accent?: 'blue' | 'cyan';
 }
 
 export function MetricTile({
@@ -13,7 +13,7 @@ export function MetricTile({
   value,
   unit,
   iconName,
-  accent = 'orange',
+  accent = 'blue',
 }: MetricTileProps) {
   return (
     <div className={`metric-tile metric-tile--${accent}`}>

@@ -60,6 +60,7 @@ export function ExerciseModeControl({
               aria-label={MODE_LABEL[m]}
             >
               <ModeIcon />
+              <span>{MODE_LABEL[m].replace(' Mode', '')}</span>
             </button>
           );
         })}

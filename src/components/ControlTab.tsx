@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { BleConnectionState, BatteryLevel, LiveWorkoutData } from '../types/ble';
 import type { ExerciseMode } from '../types/workout';
 import { DeviceConnectCard } from './DeviceConnectCard';
@@ -49,21 +50,47 @@ export function ControlTab({
   isWorkoutActive,
   onStartWorkout,
 }: ControlTabProps) {
+  const [showInfo, setShowInfo] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowInfo(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className="control-tab">
-      <p className="control-tab__info-banner">
-        <Icon name="info-circle" /> Semua pengaturan pada tab Control (Jenis Latihan, Beban, dan Target Otomatis) berlaku untuk <strong>1x sesi latihan.</strong>{' '}Sesuaikan ulang ketika memulai latihan baru.
-      </p>
+      {showInfo && !isWorkoutActive && (
+        <div className="info-toast" role="status">
+          <Icon name="info-circle" />
+          <p>
+            Pengaturan Jenis Latihan, Beban, dan Target hanya berlaku untuk{' '}
+            <strong>1x sesi latihan</strong>. Sesuaikan ulang saat memulai latihan baru.
+          </p>
+          <button type="button" onClick={() => setShowInfo(false)} aria-label="Tutup notifikasi">
+            <Icon name="x-lg" />
+          </button>
+        </div>
+      )}
 
-      {isWorkoutActive && (
-        <p className="control-tab__locked-banner">
-          <Icon name="lock-fill" /> Latihan sedang berlangsung — semua kontrol
-          dikunci. Selesaikan dulu di tab <strong>Monitoring</strong> untuk
-          mengubah pengaturan lagi.
-        </p>
+      {showInfo && (
+        <div className="info-toast" role="status">
+          <Icon name={isWorkoutActive ? 'lock-fill' : 'info-circle'} />
+          <p>
+            {isWorkoutActive
+              ? 'Latihan sedang berlangsung, semua kontrol dikunci. Selesaikan di tab Monitoring untuk mengubah pengaturan.'
+              : 'Pengaturan Jenis Latihan, Beban, dan Target hanya berlaku untuk 1x sesi latihan. Sesuaikan ulang saat memulai latihan baru.'}
+          </p>
+          <button type="button" onClick={() => setShowInfo(false)} aria-label="Tutup notifikasi">
+            <Icon name="x-lg" />
+          </button>
+        </div>
       )}
 
       <div className="control-tab__devices">
+        <div className="devices-title">
+          <Icon name="bluetooth" /> Device
+        </div>
+
         <DeviceConnectCard
           deviceLabel={deviceA.label}
           state={deviceA.state}

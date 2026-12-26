@@ -1,0 +1,264 @@
+:root {
+  --glass: rgba(255, 255, 255, 0.09);
+  --glass-strong: rgba(255, 255, 255, 0.16);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --bg-dark: #050b18;
+  --text-muted: #aebbd0;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+body {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(3, 8, 20, 0.35), rgba(3, 8, 20, 0.92)),
+    url('/bg-gym.jpg') center top / cover,
+    radial-gradient(90% 60% at 80% 10%, #1d5fd1 0%, transparent 65%),
+    radial-gradient(80% 60% at 0% 60%, #12306b 0%, transparent 70%),
+    #050b18;
+  background-attachment: fixed;
+}
+
+/* Tampilan seperti aplikasi HP, juga di desktop */
+.app, .auth-screen { background: transparent; }
+.app { max-width: 480px !important; }
+.app__header { background: transparent; padding: 20px 16px 0 !important; position: static; }
+.app__content { padding: 20px 16px 60px !important; gap: 16px; }
+
+/* Kartu kaca */
+.device-card, .beban-control, .target-control, .exercise-mode-control,
+.metric-tile, .history-summary__item, .history-calendar, .auth-card,
+.history-filter, .session-detail__info-item, .session-detail__chart-block,
+.speedometer {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 26px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Navigasi berbentuk pil */
+.app__tabs, .auth-card__tabs {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.tab, .auth-tab { border-radius: 999px; font-weight: 500; }
+.tab--active, .auth-tab--active { background: #fff; color: #06101f; }
+
+/* Tombol pil */
+.btn { border-radius: 999px; font-weight: 600; font-size: 0.9rem; }
+.btn-primary, .btn-save, .btn-start { background: #fff; color: #06101f; }
+.btn:disabled { background: var(--glass-strong); color: #fff; opacity: 0.55; }
+
+/* Tombol jenis latihan */
+.chip-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.chip.chip--icon {
+  width: auto; height: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 4px;
+  border-radius: 22px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: #fff;
+  font-size: 0.75rem;
+}
+.chip.chip--selected { background: #2f80ff; border-color: #2f80ff; }
+.chip--icon .bi { margin: 0; }
+
+.exercise-mode-control__header, .target-control__header {
+  text-transform: none;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+.target-control__field input {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  border-color: var(--glass-line);
+  padding-left: 18px;
+  min-width: 0;
+  width: 100%;
+}
+.control-tab__info-banner {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  color: #dbe7ff;
+  font-weight: 400;
+}
+.control-tab__devices { flex-direction: column !important; gap: 12px; }
+
+/* Button Style */
+.btn-primary, .btn-save, .btn-start,
+.tab--active, .auth-tab--active {
+  background: #1d6ef0;
+  color: #fff;
+}
+
+/* Device Card */
+.control-tab__devices {
+  flex-direction: column !important;
+  gap: 0;
+  padding: 4px 18px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 26px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.control-tab__devices .device-card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 16px 0;
+}
+.control-tab__devices .device-card + .device-card {
+  border-top: 1px solid var(--glass-line);
+}
+.control-tab__devices .device-card:not(.device-card--connected):not(.device-card--warning) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.control-tab__devices .device-card__title { font-size: 0.78rem; }
+.control-tab__devices .device-card:not(.device-card--connected) .btn-block {
+  width: auto;
+  padding: 9px 10px;
+  font-size: 0.8rem;
+}
+.control-tab__devices .device-card__error { flex-basis: 100%; margin: 0; }
+
+/* Filter Tab History */
+.history-filter { padding: 12px; gap: 12px; }
+.history-filter__mode {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: var(--glass-line);
+  border-radius: 999px;
+}
+.history-filter__mode-btn { border-radius: 999px; }
+.history-filter__mode-btn--active { background: #1d6ef0; color: #fff; }
+.history-filter__select {
+  min-width: 0;
+  background-color: rgba(0, 0, 0, 0.25);
+  border-color: var(--glass-line);
+  border-radius: 999px;
+  padding: 12px 16px;
+}
+.history-filter__select option { background: #0d121c; }
+
+/* Notifikasi Tab Control */
+.info-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(448px, calc(100% - 32px));
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(16, 28, 54, 0.94);
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 0.8rem;
+  color: #dbe7ff;
+}
+.info-toast p { margin: 0; flex: 1; }
+.info-toast .bi { margin: 0; }
+.info-toast button {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.info-toast {
+  top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  bottom: auto;
+}
+.monitoring-tab__grid > :last-child:nth-child(odd),
+.session-detail__info-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Monitoring Value Card */
+.monitoring-tab .monitoring-tab__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.monitoring-tab__grid > :nth-child(-n + 4) {
+  grid-column: auto;
+  justify-content: flex-start;
+  padding: 14px 4px;
+  border-radius: 18px;
+}
+.monitoring-tab__grid > .metric-tile:last-child {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 18px;
+}
+.monitoring-tab__grid > :last-child { grid-column: 1 / -1; }
+.monitoring-tab__grid > :nth-child(-n + 4) .metric-tile__value { font-size: 1.1rem; }
+.monitoring-tab__grid > :nth-child(-n + 4) .metric-tile__unit { display: block; font-size: 0.65rem; margin: 0; }
+.monitoring-tab__grid > :nth-child(-n + 4) .metric-tile__label { font-size: 0.56rem; letter-spacing: 0; line-height: 1.4; }
+.monitoring-tab__grid > :nth-child(-n + 4) .metric-tile__icon .bi { font-size: 1.2rem; }
+.monitoring-tab__grid > :last-child .metric-tile__icon .bi { font-size: 1.2rem; }
+.monitoring-tab__grid > :last-child .metric-tile__label { order: 1; margin: 0; }
+.monitoring-tab__grid > :last-child .metric-tile__value { order: 2; margin: 0 0 0 auto; font-size: 1.3rem; }
+
+/* Card Control Tab Style */
+:root {
+  --card-title: 0.95rem;   /* judul kartu, weight 600 */
+  --card-body: 0.8rem;     /* isi kartu, weight 500 */
+  --card-caption: 0.72rem; /* keterangan, weight 400 */
+}
+.devices-title,
+.exercise-mode-control__header,
+.beban-control__header > span,
+.target-control__header,
+.session-detail__chart-block h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: var(--card-title);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+.devices-title .bi,
+.exercise-mode-control__header .bi,
+.beban-control__header .bi,
+.target-control__header .bi { margin: 0; font-size: 1rem; }
+.devices-title { padding-top: 14px; margin-bottom: 0; }
+.beban-control__header > span { margin: 0; }
+.beban-control__header strong { font-size: 1.1rem; font-weight: 700; }
+
+.control-tab__devices .device-card__title,
+.control-tab__devices .device-card:not(.device-card--connected) .btn-block,
+.chip.chip--icon,
+.target-control__field > span { font-size: var(--card-body); font-weight: 500; }
+.control-tab__devices .device-card__title strong { font-weight: 500; }
+.control-tab__devices .device-card__title { font-size: 0.78rem; }
+
+.beban-control__hint,
+.beban-control__range,
+.target-control__hint { font-size: var(--card-caption); font-weight: 400; }
+.target-control__field input { font-size: 0.95rem; font-weight: 600; }
+
+/* === Kartu grafik === */
+.session-detail__chart-block { padding: 18px 16px 14px; }

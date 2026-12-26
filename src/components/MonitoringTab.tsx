@@ -60,47 +60,42 @@ export function MonitoringTab({
         <MetricTile
           label="Total Tarikan"
           value={`${metrics.totalReps}`}
+          unit="kali"
           iconName="arrow-repeat"
-          accent="orange"
+          accent="blue"
         />
         <MetricTile
           label="Kalori Terbakar"
           value={metrics.caloriesBurned.toFixed(1)}
           unit="kkal"
           iconName="fire"
-          accent="orange"
-        />
-        <MetricTile 
-          label="Waktu"
-          value={formatElapsed(metrics.elapsedSeconds)}
-          iconName="stopwatch"
-          accent="orange"
+          accent="blue"
         />
         <MetricTile
           label="Total Beban"
           value={`${metrics.totalBebanAktif}`}
           unit="kg"
           iconName="stack"
-          accent="orange"
+          accent="blue"
         />
         <MetricTile
           label="Total Panjang Tarikan"
           value={metrics.totalLengthM.toFixed(1)}
           unit="m"
           iconName="rulers"
-          accent="orange"
+          accent="blue"
+        />
+        <MetricTile
+          label="Waktu"
+          value={formatElapsed(metrics.elapsedSeconds)}
+          iconName="stopwatch"
+          accent="blue"
         />
       </div>
 
       <button className="btn btn-save btn-block" onClick={onFinishWorkout}>
         <Icon name="save2" /> Selesai & Simpan ke Riwayat
       </button>
-
-      <p className="monitoring-tab__disclaimer">
-        <Icon name="info-circle" /> Kalori, kecepatan & total panjang tarikan adalah{' '}
-        <strong>estimasi</strong> berdasarkan deteksi repetisi + rumus fisika, belum
-        berasal langsung dari sensor device (lihat README).
-      </p>
     </div>
   );
 }
