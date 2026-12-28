@@ -13,7 +13,6 @@ import {  estimateCalories, resetStrokeDistance} from './constants/metricsConsta
 import { BEBAN_MIN } from './constants/bleConstants';
 import type { AggregateMetrics, ExerciseMode, WorkoutSession } from './types/workout';
 import { EXERCISE_MODE_MAP, buildSessionLabel } from './types/workout';
-import { PREVIEW_UI, previewMetrics, previewSessions } from './preview';
 import './styles/app.css';
 
 
@@ -210,12 +209,12 @@ export default function App() {
       let maxElapsed = 0;
 
       if (connectedA) {
-        deviceNames.push('Alat 1 (REALTEK-543D)');
+        deviceNames.push('DEVICE-1');
         const finalA = await deviceA.finishWorkout();
         maxElapsed = Math.max(maxElapsed, finalA.elapsedSeconds);
       }
       if (connectedB) {
-        deviceNames.push('Alat 2 (REALTEK-C904)');
+        deviceNames.push('DEVICE-2');
         const finalB = await deviceB.finishWorkout();
         maxElapsed = Math.max(maxElapsed, finalB.elapsedSeconds);
       }
@@ -390,12 +389,9 @@ export default function App() {
 
         {tab === 'monitoring' && (
           <MonitoringTab
-            // metrics={metrics}
-            // anyConnected={anyConnected}
-            // isWorkoutActive={isWorkoutActive}
-            metrics={PREVIEW_UI ? previewMetrics : metrics}
-            anyConnected={PREVIEW_UI || anyConnected}
-            isWorkoutActive={PREVIEW_UI || isWorkoutActive}
+            metrics={metrics}
+            anyConnected={anyConnected}
+            isWorkoutActive={isWorkoutActive}
             onFinishWorkout={() => handleFinishWorkout('manual')}
           />
         )}
@@ -415,7 +411,7 @@ export default function App() {
             isWorkoutActive={isWorkoutActive}
             onStartWorkout={handleStartWorkout}
             deviceA={{
-              label: 'Decive-1',
+              label: 'DEVICE-1',
               state: deviceA.state,
               isSupported: deviceA.isSupported,
               battery: deviceA.battery,
@@ -437,11 +433,9 @@ export default function App() {
 
         {tab === 'history' && (
           <History
-            // sessions={sessions}
+            sessions={sessions}
             loading={historyLoading}
-            // onClear={handleClearHistory}
-            sessions={PREVIEW_UI ? previewSessions : sessions}
-            onClear={PREVIEW_UI ? () => {} : handleClearHistory}
+            onClear={handleClearHistory}
             onOpenDetail={handleOpenDetail}
           />
         )}

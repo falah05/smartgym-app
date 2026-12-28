@@ -260,5 +260,35 @@ body {
 .target-control__hint { font-size: var(--card-caption); font-weight: 400; }
 .target-control__field input { font-size: 0.95rem; font-weight: 600; }
 
-/* === Kartu grafik === */
 .session-detail__chart-block { padding: 18px 16px 14px; }
+
+/* Konfigurasi Ukuran Font */
+/* isi: 0.8rem / 500 */
+.btn.btn-start, .btn.btn-save, .btn-link--danger, .session-detail-page__back,
+.history-filter__mode-btn, .history-filter__select,
+.control-tab__devices .device-card__title, .history-calendar__date-num,
+.target-control__field input { font-size: var(--card-body); font-weight: 500; }
+
+/* keterangan: 0.72rem / 400 */
+.speedometer__label, .monitoring-tab__disclaimer, .history-summary__item span,
+.history-calendar__weekdays span, .session-detail__info-item span,
+.monitoring-tab__grid > :last-child .metric-tile__label { font-size: var(--card-caption); font-weight: 400; }
+
+/* angka: 1.1rem / 700 */
+.history-summary__item strong, .session-detail__info-item strong,
+.monitoring-tab__grid > .metric-tile .metric-tile__value { font-size: 1.1rem; font-weight: 700; }
+
+.session-detail-page__header h2 { font-size: var(--card-title); font-weight: 600; }
+
+:root {
+  --card-title: 0.875rem;
+  --card-body: 0.72rem;
+  --card-caption: 0.66rem;
+  --card-number: 0.95rem;
+}
+.history-summary__item strong, .session-detail__info-item strong,
+.beban-control__header strong,
+.monitoring-tab__grid > .metric-tile .metric-tile__value { font-size: var(--card-number); }
+.speedometer__value { font-size: 1.5rem; }
+.info-toast { font-size: var(--card-body); }
+
